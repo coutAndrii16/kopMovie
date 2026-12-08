@@ -29,6 +29,8 @@ export function fetchGenres(): Promise<GenreListResponse> {
 }
 
 // Каталог з фільтрами: жанр, мінімальний рейтинг, рік.
+//opts - options
+//gte - greater than or equal
 export function discoverMovies(opts: Omit<CatalogParams, 'query'>): Promise<PaginatedResponse<Movie>> {
     const hasRating = opts.minRating > 0
     return request('/discover/movie', {
