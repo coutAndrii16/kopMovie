@@ -2,8 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --c-bg: 245 246 250;
+  --c-surface: 255 255 255;
+  --c-surface2: 238 240 246;
+  --c-border: 221 225 235;
+  --c-ink: 23 26 36;
+  --c-muted: 100 110 130;
+  --c-gold: 176 120 10;
+  --c-indigo: 91 82 224;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --c-bg: 16 19 26;
+  --c-surface: 23 27 36;
+  --c-surface2: 30 35 48;
+  --c-border: 40 46 61;
+  --c-ink: 231 233 239;
+  --c-muted: 136 146 166;
+  --c-gold: 232 179 76;
+  --c-indigo: 108 99 232;
+  color-scheme: dark;
+}
+
 body {
-  background-color: theme('colors.bg');
-  color: theme('colors.ink');
+  @apply bg-bg text-ink transition-colors;
   font-feature-settings: 'tnum' 1;
 }
