@@ -1,0 +1,57 @@
+import { useState } from 'react'
+import KpiCard from '../components/KpiCard'
+import Counter from '../components/Counter'
+import Toggle from '../components/Toggle'
+import MovieCatalog from '../components/MovieCatalog'
+import { useCatalog } from '../hooks/useCatalog'
+import { computeKpi } from '../utils/kpi'
+
+export default function HomePage() {
+    const catalog = useCatalog()
+    const [ratingAsPercent, setRatingAsPercent] = useState(false)
+
+    const kpi = computeKpi(catalog.movies)
+    const pageNote = 'на поточній сторінці'
+
+    return (
+        <>
+            <section className="flex rounded-xl border border-border bg-surface px-2">
+                <KpiCard
+                    label="Знайдено"
+                    value={catalog.ready ? catalog.found : '…'}
+                    change={catalog.foundOnPageOnly ? pageNote : 'усього за вибіркою'}
+                />
+                <KpiCard
+                    label="Топ-рейтинг"
+                    value={kpi.topRated?.title ?? '—'}
+                    change={kpi.topRated ? `${kpi.topRated.vote_average.toFixed(1)} / 10` : undefined}
+                    color="gold"
+                />
+                <KpiCard label="Середня оцінка" value={kpi.avgRating?.toFixed(1) ?? '—'} change={pageNote} />
+                <KpiCard
+                    label="Середня популярність"
+                    value={kpi.avgPopularity !== null ? Math.round(kpi.avgPopularity) : '—'}
+                    change={pageNote}
+                    color="indigo"
+                />
+            </section>
+
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[220px_1fr]">
+                <aside className="space-y-6 self-start rounded-xl border border-border bg-surface p-5">
+                    <Counter label="У списку «Переглянути пізніше»" initial={0} step={1} />
+                    <Toggle
+                        label="Одиниця рейтингу"
+                        isOn={ratingAsPercent}
+                        onToggle={() => setRatingAsPercent((v) => !v)}
+                        labelOff="TMDB (0–10)"
+                        labelOn="Відсоток глядачів"
+                    />
+                </aside>
+
+                <div className="rounded-xl border border-border bg-surface p-5">
+                    <MovieCatalog catalog={catalog} genres={catalog.genres} ratingAsPercent={ratingAsPercent} />
+                </div>
+            </div>
+        </>
+    )
+}

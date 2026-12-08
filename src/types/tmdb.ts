@@ -37,3 +37,19 @@ export interface CatalogParams {
     year: number | null
     page: number
 }
+export interface CastMember {
+    id: number
+    name: string
+    character: string
+    profile_path: string | null
+}
+
+export interface MovieDetails extends Omit<Movie, 'genre_ids'> {
+    genres: Genre[]
+    tagline: string
+    runtime: number | null
+    budget: number
+    revenue: number
+    status: string
+    credits: { cast: CastMember[] }
+}

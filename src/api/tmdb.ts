@@ -1,4 +1,4 @@
-import type { Movie, PaginatedResponse, GenreListResponse, CatalogParams } from '../types/tmdb'
+import type { Movie, MovieDetails, PaginatedResponse, GenreListResponse, CatalogParams } from '../types/tmdb'
 
 const BASE_URL = 'https://api.themoviedb.org/3'
 const READ_TOKEN = import.meta.env.VITE_TMDB_READ_TOKEN as string
@@ -9,6 +9,13 @@ if (!READ_TOKEN) {
 
 type Params = Record<string, string | number | undefined>
 
+export class ApiError extends Error {
+    status: number
+    constructor(status: number, message: string) {
+        super(message)
+        this.status = status
+    }
+}
 // Єдине місце автентифікації: v4 Read Access Token передається заголовком, не в URL.
 async function request<T>(path: string, params: Params = {}): Promise<T> {
     const query = new URLSearchParams({ language: 'uk-UA' })
@@ -19,8 +26,7 @@ async function request<T>(path: string, params: Params = {}): Promise<T> {
         headers: { Authorization: `Bearer ${READ_TOKEN}`, accept: 'application/json' },
     })
     if (!res.ok) {
-        throw new Error(`TMDB API ${res.status}: ${res.statusText} (${path})`)
-    }
+        throw new ApiError(res.status, `TMDB API ${res.status}: ${res.statusText} (${path})`)    }
     return res.json() as Promise<T>
 }
 
@@ -58,4 +64,13 @@ export function searchMovies(opts: { query: string; year: number | null; page: n
 // Одна точка входу для useFetch: сама обирає ендпоінт за параметрами.
 export function fetchCatalog(params: CatalogParams): Promise<PaginatedResponse<Movie>> {
     return params.query ? searchMovies(params) : discoverMovies(params)
+}
+// null = фільм не існує (404) — сторінка деталей показує «не знайдено».
+export async function fetchMovieDetails(id: string): Promise<MovieDetails | null> {
+    try {
+        return await request<MovieDetails>(`/movie/${encodeURIComponent(id)}`, { append_to_response: 'credits' })
+    } catch (err) {
+        if (err instanceof ApiError && err.status === 404) return null
+        throw err
+    }
 }
