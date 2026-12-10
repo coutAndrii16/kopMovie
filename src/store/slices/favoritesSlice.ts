@@ -1,9 +1,10 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import { persisted } from '../persist'
 
 // Стан — масив id обраних фільмів.
 const favoritesSlice = createSlice({
     name: 'favorites',
-    initialState: [] as number[],
+    initialState: persisted.favorites ?? ([] as number[]),
     reducers: {
         toggleFavorite: (ids, action: PayloadAction<number>) => {
             const index = ids.indexOf(action.payload)

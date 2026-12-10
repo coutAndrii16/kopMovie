@@ -4,13 +4,12 @@ import filters from './slices/filtersSlice'
 import favorites from './slices/favoritesSlice'
 import chart from './slices/chartSlice'
 import catalogPage from './slices/catalogPageSlice'
-import { loadPersisted, savePersisted } from './persist'
+import { savePersisted } from './persist'
 
-// Єдине джерело істини. У localStorage потрапляють лише тема, обране й тип графіка;
-// фільтри й сторінка після перезавантаження скидаються.
+// Єдине джерело істини. У localStorage потрапляють лише тема, обране й тип графіка
+// (читаються в initialState слайсів); фільтри й сторінка після перезавантаження скидаються.
 export const store = configureStore({
     reducer: { theme, filters, favorites, chart, catalogPage },
-    preloadedState: loadPersisted(),
 })
 
 store.subscribe(() => {

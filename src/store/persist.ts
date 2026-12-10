@@ -32,3 +32,5 @@ export function savePersisted(state: PersistedState): void {
         // сховище недоступне — стан просто не збережеться
     }
 }
+// Читається один раз при старті; слайси беруть звідси початкові значення.
+export const persisted = loadPersisted()
