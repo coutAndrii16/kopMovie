@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import BackButton from '../components/BackButton'
 import MovieDetailsView from '../components/details/MovieDetailsView'
 import NotFoundPage from './NotFoundPage'
 import { fetchMovieDetails } from '../api/tmdb'
@@ -14,9 +15,7 @@ export default function MovieDetailsPage() {
 
     return (
         <div>
-            <Link to="/" className="mb-4 inline-block text-sm text-muted transition-colors hover:text-ink">
-                ← Назад до каталогу
-            </Link>
+            <BackButton label="Назад до каталогу" />
             {error ? (
                 <p className="py-6 text-sm">Помилка запиту: {error}</p>
             ) : !movie ? (
