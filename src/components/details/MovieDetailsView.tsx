@@ -1,5 +1,6 @@
 import CastList from './CastList'
 import { formatMoney, formatRuntime } from '../../utils/format'
+import FavoriteButton from '../favorites/FavoriteButton'
 import type { MovieDetails } from '../../types/tmdb'
 
 const MAX_CAST = 12
@@ -26,7 +27,10 @@ export default function MovieDetailsView({ movie }: { movie: MovieDetails }) {
                     />
                 )}
                 <div className="min-w-0">
-                    <h1 className="text-2xl font-extrabold">{movie.title}</h1>
+                    <div className="flex items-start justify-between gap-3">
+                        <h1 className="text-2xl font-extrabold">{movie.title}</h1>
+                        <FavoriteButton movieId={movie.id} />
+                    </div>
                     {movie.tagline && <p className="mt-1 text-sm italic text-muted">{movie.tagline}</p>}
 
                     <div className="mt-3 flex flex-wrap gap-1.5">
