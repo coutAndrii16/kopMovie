@@ -1,22 +1,21 @@
-import { useFormik } from 'formik'
-import { initialFilterValues, type FilterValues } from '../types/filters'
+import { useCallback } from 'react'
+import { useAppDispatch, useAppSelector } from '../store/hooks'
+import { resetFilters, setFilter, type FilterChange } from '../store/slices/filtersSlice'
+import { selectIsFiltersDirty } from '../store/selectors'
+import type { FilterValues } from '../types/filters'
 
-// Formik ховається за простим контрактом { values, setField, reset, isDirty }:
-// компоненти форми нічого не знають про бібліотеку.
+// Тонкий шар над store: фільтри читаються селекторами, змінюються через dispatch.
 export function useFiltersForm() {
-  const formik = useFormik<FilterValues>({
-    initialValues: initialFilterValues,
-    onSubmit: () => {}, // фільтри застосовуються «на льоту», сабміт не потрібен
-  })
+  const dispatch = useAppDispatch()
+  const values = useAppSelector((s) => s.filters)
+  const isDirty = useAppSelector(selectIsFiltersDirty)
 
-  const setField = <K extends keyof FilterValues>(field: K, value: FilterValues[K]) => {
-    void formik.setFieldValue(field, value)
-  }
+  const setField = useCallback(
+      <K extends keyof FilterValues>(field: K, value: FilterValues[K]) =>
+          dispatch(setFilter({ field, value } as FilterChange)),
+      [dispatch],
+  )
+  const reset = useCallback(() => dispatch(resetFilters()), [dispatch])
 
-  return {
-    values: formik.values,
-    setField,
-    reset: () => formik.resetForm(),
-    isDirty: formik.dirty,
-  }
+  return { values, setField, reset, isDirty }
 }

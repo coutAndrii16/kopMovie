@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import FavoriteButton from '../favorites/FavoriteButton'
 import type { Movie } from '../../types/tmdb.ts'
 
 interface MovieRowProps {
@@ -9,10 +10,10 @@ interface MovieRowProps {
 
 export default function MovieRow({ movie, genreNames, rating }: MovieRowProps) {
     return (
-        <li className="border-t border-border first:border-t-0">
+        <li className="flex items-center gap-2 border-t border-border first:border-t-0">
             <Link
                 to={`/movie/${movie.id}`}
-                className="-mx-2 flex items-center justify-between gap-4 rounded-md px-2 py-3 transition-colors hover:bg-surface2/60"
+                className="-ml-2 flex min-w-0 flex-1 items-center justify-between gap-4 rounded-md px-2 py-3 transition-colors hover:bg-surface2/60"
             >
                 <div className="min-w-0">
                     <div className="truncate font-medium">{movie.title}</div>
@@ -32,6 +33,7 @@ export default function MovieRow({ movie, genreNames, rating }: MovieRowProps) {
                     ★ {rating}
                 </span>
             </Link>
+            <FavoriteButton movieId={movie.id} />
         </li>
     )
 }
