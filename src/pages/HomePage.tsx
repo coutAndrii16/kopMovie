@@ -3,13 +3,18 @@ import KpiCard from '../components/KpiCard'
 import Counter from '../components/Counter'
 import Toggle from '../components/Toggle'
 import MovieCatalog from '../components/MovieCatalog'
-import { useCatalog } from '../hooks/useCatalog'
+import RatingChartWidget from '../components/chart/RatingChartWidget'
+import { fetchGenres } from '../api/tmdb'
+import { useFetch } from '../hooks/useFetch'
+import { useMovieCatalog } from '../hooks/useMovieCatalog'
 import { computeKpi } from '../utils/kpi'
 
 export default function HomePage() {
-    const catalog = useCatalog()
+    const genresState = useFetch(fetchGenres, undefined)
+    const catalog = useMovieCatalog()
     const [ratingAsPercent, setRatingAsPercent] = useState(false)
 
+    const genres = genresState.data?.genres ?? []
     const kpi = computeKpi(catalog.movies)
     const pageNote = 'на поточній сторінці'
 
@@ -36,6 +41,10 @@ export default function HomePage() {
                 />
             </section>
 
+            <div className="mt-4">
+                <RatingChartWidget movies={catalog.movies} />
+            </div>
+
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[220px_1fr]">
                 <aside className="space-y-6 self-start rounded-xl border border-border bg-surface p-5">
                     <Counter label="У списку «Переглянути пізніше»" initial={0} step={1} />
@@ -49,7 +58,7 @@ export default function HomePage() {
                 </aside>
 
                 <div className="rounded-xl border border-border bg-surface p-5">
-                    <MovieCatalog catalog={catalog} genres={catalog.genres} ratingAsPercent={ratingAsPercent} />
+                    <MovieCatalog catalog={catalog} genres={genres} ratingAsPercent={ratingAsPercent} />
                 </div>
             </div>
         </>

@@ -1,8 +1,0 @@
-import { useContext } from 'react'
-import { CatalogContext } from '../context/CatalogContext'
-
-export function useCatalog() {
-    const ctx = useContext(CatalogContext)
-    if (!ctx) throw new Error('useCatalog must be used within CatalogProvider') //hmm
-    return ctx
-}

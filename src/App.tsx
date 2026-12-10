@@ -1,23 +1,26 @@
+import { useEffect } from 'react'
 import { Route, Routes } from 'react-router'
-import ThemeProvider from './context/ThemeProvider'
-import CatalogProvider from './context/CatalogProvider'
+import { useAppSelector } from './store/hooks'
 import AppLayout from './components/AppLayout'
 import HomePage from './pages/HomePage'
 import MovieDetailsPage from './pages/MovieDetailsPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 export default function App() {
+    const theme = useAppSelector((s) => s.theme)
+
+    // Єдине місце, де стан теми синхронізується з DOM.
+    useEffect(() => {
+        document.documentElement.dataset.theme = theme
+    }, [theme])
+
     return (
-        <ThemeProvider>
-            <CatalogProvider>
-                <Routes>
-                    <Route element={<AppLayout />}>
-                        <Route index element={<HomePage />} />
-                        <Route path="movie/:id" element={<MovieDetailsPage />} />
-                        <Route path="*" element={<NotFoundPage />} />
-                    </Route>
-                </Routes>
-            </CatalogProvider>
-        </ThemeProvider>
+        <Routes>
+            <Route element={<AppLayout />}>
+                <Route index element={<HomePage />} />
+                <Route path="movie/:id" element={<MovieDetailsPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+            </Route>
+        </Routes>
     )
 }
