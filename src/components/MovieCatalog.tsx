@@ -1,7 +1,7 @@
 import FiltersForm from './filters/FiltersForm'
 import MovieList from './list/MovieList'
-import Pagination from './list/Pagination'
 import SortControl from './list/SortControl'
+import { Alert, Pagination, Spinner, Stack, Text, cx } from '../ui'
 import { useSortedMovies } from '../hooks/useSortedMovies'
 import type { MovieCatalogState } from '../hooks/useMovieCatalog'
 import type { Genre } from '../types/tmdb'
@@ -12,14 +12,14 @@ interface MovieCatalogProps {
     ratingAsPercent: boolean
 }
 
-// Презентаційний контейнер: дані й логіка приходять із useMovieCatalog (піднятий в App),
-// тут лише розкладка форми, сортування, списку й пагінації.
+// Презентаційний контейнер: дані й логіка приходять із useMovieCatalog,
+// тут лише розкладка форми, сортування, таблиці й пагінації з компонентів дизайн-системи.
 export default function MovieCatalog({ catalog: c, genres, ratingAsPercent }: MovieCatalogProps) {
     const { sorted, field, direction, toggleSort } = useSortedMovies(c.movies)
 
     return (
-        <div>
-            <span className="text-sm text-muted">Каталог фільмів</span>
+        <Stack gap={4}>
+            <Text tone="muted">Каталог фільмів</Text>
 
             <FiltersForm
                 values={c.form.values}
@@ -30,21 +30,22 @@ export default function MovieCatalog({ catalog: c, genres, ratingAsPercent }: Mo
                 onReset={c.form.reset}
             />
 
-            <div className="mt-4">
-                <SortControl field={field} direction={direction} onToggle={toggleSort} />
-            </div>
+            <SortControl field={field} direction={direction} onToggle={toggleSort} />
 
-            <div className={`mt-3 transition-opacity ${c.loading ? 'opacity-50' : ''}`}>
+            <div className={cx('transition-opacity', c.loading && 'opacity-loading')}>
                 {c.error ? (
-                    <p className="py-6 text-sm text-ink">Помилка запиту: {c.error}</p>
+                    <Alert variant="danger">Помилка запиту: {c.error}</Alert>
                 ) : !c.ready ? (
-                    <p className="py-6 text-sm text-muted">Завантаження…</p>
+                    <Stack direction="row" align="center" gap={2}>
+                        <Spinner size="sm" />
+                        <Text tone="muted">Завантаження…</Text>
+                    </Stack>
                 ) : (
                     <MovieList movies={sorted} genres={genres} ratingAsPercent={ratingAsPercent} />
                 )}
             </div>
 
             <Pagination page={c.page} totalPages={c.totalPages} onChange={c.setPage} disabled={c.loading} />
-        </div>
+        </Stack>
     )
 }
