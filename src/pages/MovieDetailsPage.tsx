@@ -1,4 +1,5 @@
 import { useParams } from 'react-router'
+import { Alert, Spinner, Stack, Text } from '../ui'
 import BackButton from '../components/BackButton'
 import MovieDetailsView from '../components/details/MovieDetailsView'
 import NotFoundPage from './NotFoundPage'
@@ -14,15 +15,20 @@ export default function MovieDetailsPage() {
     }
 
     return (
-        <div>
-            <BackButton label="Назад до каталогу" />
+        <Stack gap={4}>
+            <div>
+                <BackButton label="← Назад до каталогу" />
+            </div>
             {error ? (
-                <p className="py-6 text-sm">Помилка запиту: {error}</p>
+                <Alert variant="danger">Помилка запиту: {error}</Alert>
             ) : !movie ? (
-                <p className="py-6 text-sm text-muted">Завантаження…</p>
+                <Stack direction="row" align="center" gap={2}>
+                    <Spinner size="sm" />
+                    <Text tone="muted">Завантаження…</Text>
+                </Stack>
             ) : (
                 <MovieDetailsView movie={movie} />
             )}
-        </div>
+        </Stack>
     )
 }
