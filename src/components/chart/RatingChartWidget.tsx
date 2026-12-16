@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
-import RatingChart from './RatingChart'
-import ChartTypeSwitch from './ChartTypeSwitch'
+import { ChartCard, SegmentedControl, SeriesChart, Text } from '../../ui'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
 import { setChartType } from '../../store/slices/chartSlice'
 import { ratingDistribution } from '../../utils/chartData'
@@ -13,30 +12,35 @@ const options: { value: ChartType; label: string }[] = [
     { value: 'area', label: 'Область' },
 ]
 
-// Connected-компонент: тип графіка читає селектором і змінює через dispatch; вибірка приходить з каталогу,
-// тому графік реагує на ті самі фільтри, що й список.
+// Connected-компонент: читає тип графіка селектором, змінює через dispatch.
+// Вибірка приходить з каталогу, тому графік реагує на ті самі фільтри, що й таблиця.
 export default function RatingChartWidget({ movies }: { movies: Movie[] }) {
     const chartType = useAppSelector((s) => s.chart)
     const dispatch = useAppDispatch()
-    const data = useMemo(() => ratingDistribution(movies), [movies])
-    const hasData = data.some((b) => b.count > 0)
+    const points = useMemo(
+        () => ratingDistribution(movies).map((b) => ({ label: b.range, value: b.count })),
+        [movies],
+    )
+    const hasData = points.some((p) => p.value > 0)
 
     return (
-        <section className="rounded-xl border border-border bg-surface p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 className="text-sm font-semibold">Розподіл оцінок</h2>
-                    <p className="text-xs text-muted">фільми поточної вибірки на сторінці</p>
-                </div>
-                <ChartTypeSwitch value={chartType} options={options} onChange={(t) => dispatch(setChartType(t))} />
-            </div>
-            <div className="mt-4">
-                {hasData ? (
-                    <RatingChart data={data} type={chartType} />
-                ) : (
-                    <p className="py-10 text-center text-sm text-muted">Немає даних для графіка.</p>
-                )}
-            </div>
-        </section>
+        <ChartCard
+            title="Розподіл оцінок"
+            description="фільми поточної вибірки на сторінці"
+            actions={
+                <SegmentedControl
+                    label="Тип графіка"
+                    value={chartType}
+                    options={options}
+                    onChange={(t) => dispatch(setChartType(t))}
+                />
+            }
+        >
+            {hasData ? (
+                <SeriesChart data={points} type={chartType} valueLabel="Фільмів" formatLabel={(l) => `Оцінка ${l}`} />
+            ) : (
+                <Text tone="muted">Немає даних для графіка.</Text>
+            )}
+        </ChartCard>
     )
 }
