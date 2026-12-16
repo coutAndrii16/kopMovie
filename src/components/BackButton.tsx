@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from 'react-router'
+import { Button } from '../ui'
 
 // Програмна навігація: крок назад в історії браузера (зберігає фільтри/сторінку каталогу).
 export default function BackButton({ label = '← Назад' }: { label?: string }) {
@@ -11,12 +12,8 @@ export default function BackButton({ label = '← Назад' }: { label?: strin
     }
 
     return (
-        <button
-            type="button"
-            onClick={goBack}
-            className="mb-4 inline-block text-sm text-muted transition-colors hover:text-ink"
-        >
+        <Button variant="ghost" size="sm" onClick={goBack}>
             {label}
-        </button>
+        </Button>
     )
 }
