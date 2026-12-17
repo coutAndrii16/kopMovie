@@ -1,3 +1,4 @@
+import { Button, Stack, Text } from '../../ui'
 import type { SortField, SortDirection } from '../../hooks/useSortedMovies'
 
 const options: { field: SortField; label: string }[] = [
@@ -15,23 +16,22 @@ interface SortControlProps {
 
 export default function SortControl({ field, direction, onToggle }: SortControlProps) {
     return (
-        <div className="flex flex-wrap items-center gap-1.5 text-sm">
-            <span className="text-muted">Сортувати:</span>
+        <Stack direction="row" wrap align="center" gap={1.5}>
+            <Text tone="muted">Сортувати:</Text>
             {options.map((o) => {
                 const active = field === o.field
                 return (
-                    <button
+                    <Button
                         key={o.field}
-                        type="button"
+                        size="sm"
+                        variant={active ? 'primary' : 'secondary'}
                         onClick={() => onToggle(o.field)}
-                        className={`rounded-md border px-2.5 py-1 transition-colors ${
-                            active ? 'border-indigo text-indigo' : 'border-border text-muted hover:text-ink'
-                        }`}
                     >
-                        {o.label} {active && (direction === 'asc' ? '↑' : '↓')}
-                    </button>
+                        {o.label}
+                        {active && (direction === 'asc' ? ' ↑' : ' ↓')}
+                    </Button>
                 )
             })}
-        </div>
+        </Stack>
     )
 }

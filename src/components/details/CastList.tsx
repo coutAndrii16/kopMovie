@@ -1,30 +1,29 @@
+import { Avatar, Grid, Stack, Text } from '../../ui'
 import type { CastMember } from '../../types/tmdb'
 
 export default function CastList({ cast }: { cast: CastMember[] }) {
-    if (cast.length === 0) return <p className="text-sm text-muted">Інформація про акторів відсутня.</p>
+    if (cast.length === 0) return <Text tone="muted">Інформація про акторів відсутня.</Text>
 
     return (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+        <Grid as="ul" cols={4} gap={3}>
             {cast.map((actor) => (
-                <li key={actor.id} className="flex items-center gap-2.5">
-                    {actor.profile_path ? (
-                        <img
-                            src={`https://image.tmdb.org/t/p/w185${actor.profile_path}`}
-                            alt={actor.name}
-                            loading="lazy"
-                            className="h-12 w-12 shrink-0 rounded-full object-cover"
+                <li key={actor.id}>
+                    <Stack direction="row" align="center" gap={2.5}>
+                        <Avatar
+                            name={actor.name}
+                            src={actor.profile_path ? `https://image.tmdb.org/t/p/w185${actor.profile_path}` : null}
                         />
-                    ) : (
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface2 text-muted">
-                            {actor.name.charAt(0)}
+                        <div className="min-w-0">
+                            <Text as="p" variant="subheading" truncate>
+                                {actor.name}
+                            </Text>
+                            <Text variant="caption" tone="muted" truncate>
+                                {actor.character || '—'}
+                            </Text>
                         </div>
-                    )}
-                    <div className="min-w-0">
-                        <div className="truncate text-sm font-medium">{actor.name}</div>
-                        <div className="truncate text-xs text-muted">{actor.character || '—'}</div>
-                    </div>
+                    </Stack>
                 </li>
             ))}
-        </ul>
+        </Grid>
     )
 }

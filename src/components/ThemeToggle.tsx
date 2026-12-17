@@ -1,7 +1,15 @@
-import Toggle from './Toggle'
+import { SwitchField } from '../ui'
 import { useTheme } from '../hooks/useTheme'
 
 export default function ThemeToggle() {
     const { theme, toggleTheme } = useTheme()
-    return <Toggle label="Тема" isOn={theme === 'dark'} onToggle={toggleTheme} labelOff="Світла" labelOn="Темна" />
+    return (
+        <SwitchField
+            label="Тема"
+            checked={theme === 'dark'}
+            onChange={() => toggleTheme()}
+            offLabel="Світла"
+            onLabel="Темна"
+        />
+    )
 }

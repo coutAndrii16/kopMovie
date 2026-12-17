@@ -1,13 +1,17 @@
-import { Link } from 'react-router'
+import { useNavigate } from 'react-router'
+import { Button, EmptyState } from '../ui'
 
 export default function NotFoundPage({ message = 'Сторінку не знайдено' }: { message?: string }) {
+    const navigate = useNavigate()
     return (
-        <div className="rounded-xl border border-border bg-surface p-8 text-center">
-            <h1 className="text-xl font-bold">404</h1>
-            <p className="mt-2 text-sm text-muted">{message}</p>
-            <Link to="/" className="mt-4 inline-block text-sm text-indigo underline">
-                ← На головну
-            </Link>
-        </div>
+        <EmptyState
+            title="404"
+            description={message}
+            action={
+                <Button size="sm" onClick={() => navigate('/')}>
+                    ← На головну
+                </Button>
+            }
+        />
     )
 }

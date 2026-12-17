@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button, IconButton, Stack, Text } from '../ui'
 
 interface CounterProps {
     label: string
@@ -10,34 +11,22 @@ export default function Counter({ label, initial = 0, step = 1 }: CounterProps) 
     const [count, setCount] = useState<number>(initial)
 
     return (
-        <div>
-            <div className="text-sm text-muted">{label}</div>
-            <div className="mt-2 flex items-center gap-3">
-                <button
-                    type="button"
-                    onClick={() => setCount((c) => c - step)}
-                    aria-label="Зменшити"
-                    className="h-8 w-8 rounded-full border border-border text-ink hover:border-indigo hover:text-indigo transition-colors"
-                >
+        <Stack gap={2}>
+            <Text tone="muted">{label}</Text>
+            <Stack direction="row" align="center" gap={3}>
+                <IconButton label="Зменшити" onClick={() => setCount((c) => c - step)}>
                     −
-                </button>
-                <span className="w-8 text-center text-xl font-bold tabular-nums">{count}</span>
-                <button
-                    type="button"
-                    onClick={() => setCount((c) => c + step)}
-                    aria-label="Збільшити"
-                    className="h-8 w-8 rounded-full border border-border text-ink hover:border-indigo hover:text-indigo transition-colors"
-                >
+                </IconButton>
+                <Text as="span" variant="stat">
+                    {count}
+                </Text>
+                <IconButton label="Збільшити" onClick={() => setCount((c) => c + step)}>
                     +
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setCount(initial)}
-                    className="ml-auto text-xs text-muted underline hover:text-ink"
-                >
+                </IconButton>
+                <Button variant="ghost" size="sm" onClick={() => setCount(initial)}>
                     Скинути
-                </button>
-            </div>
-        </div>
+                </Button>
+            </Stack>
+        </Stack>
     )
 }

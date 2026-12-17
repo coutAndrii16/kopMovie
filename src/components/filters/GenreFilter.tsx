@@ -1,3 +1,4 @@
+import { Select } from '../../ui'
 import type { Genre } from '../../types/tmdb.ts'
 
 interface GenreFilterProps {
@@ -9,11 +10,11 @@ interface GenreFilterProps {
 
 export default function GenreFilter({ genres, value, onChange, disabled = false }: GenreFilterProps) {
     return (
-        <select
+        <Select
+            aria-label="Жанр"
             value={value ?? 'all'}
             disabled={disabled}
             onChange={(e) => onChange(e.target.value === 'all' ? null : Number(e.target.value))}
-            className="rounded-md border border-border bg-surface2 px-2.5 py-1.5 text-sm text-ink focus:border-indigo focus:outline-none disabled:opacity-40"
         >
             <option value="all">Усі жанри</option>
             {genres.map((genre) => (
@@ -21,6 +22,6 @@ export default function GenreFilter({ genres, value, onChange, disabled = false 
                     {genre.name}
                 </option>
             ))}
-        </select>
+        </Select>
     )
 }

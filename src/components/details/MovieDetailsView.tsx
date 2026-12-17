@@ -1,6 +1,7 @@
+import { Badge, Card, Grid, SidebarLayout, Stack, Text } from '../../ui'
 import CastList from './CastList'
-import { formatMoney, formatRuntime } from '../../utils/format'
 import FavoriteButton from '../favorites/FavoriteButton'
+import { formatMoney, formatRuntime } from '../../utils/format'
 import type { MovieDetails } from '../../types/tmdb'
 
 const MAX_CAST = 12
@@ -8,54 +9,69 @@ const MAX_CAST = 12
 function Fact({ label, value }: { label: string; value: string }) {
     return (
         <div>
-            <dt className="text-xs text-muted">{label}</dt>
-            <dd className="mt-0.5 text-sm font-medium tabular-nums">{value}</dd>
+            <Text as="dt" variant="caption" tone="muted">
+                {label}
+            </Text>
+            <Text as="dd" variant="value">
+                {value}
+            </Text>
         </div>
     )
 }
 
 // Суто презентаційний: отримує готовий фільм.
 export default function MovieDetailsView({ movie }: { movie: MovieDetails }) {
+    const info = (
+        <Stack gap={3}>
+            <Stack direction="row" justify="between" align="start" gap={3}>
+                <Text variant="title">{movie.title}</Text>
+                <FavoriteButton movieId={movie.id} />
+            </Stack>
+            {movie.tagline && (
+                <Text tone="muted" italic>
+                    {movie.tagline}
+                </Text>
+            )}
+            <Stack direction="row" wrap gap={1.5}>
+                {movie.genres.map((g) => (
+                    <Badge key={g.id}>{g.name}</Badge>
+                ))}
+            </Stack>
+            <Text>{movie.overview || 'Опис відсутній.'}</Text>
+            <Grid as="dl" cols={3} gap={4}>
+                <Fact label="Рейтинг" value={`★ ${movie.vote_average.toFixed(1)} (${movie.vote_count})`} />
+                <Fact label="Дата виходу" value={movie.release_date || '—'} />
+                <Fact label="Тривалість" value={formatRuntime(movie.runtime)} />
+                <Fact label="Бюджет" value={formatMoney(movie.budget)} />
+                <Fact label="Збори" value={formatMoney(movie.revenue)} />
+                <Fact label="Статус" value={movie.status} />
+            </Grid>
+        </Stack>
+    )
+
     return (
-        <article className="rounded-xl border border-border bg-surface p-5">
-            <div className="flex flex-col gap-5 sm:flex-row">
-                {movie.poster_path && (
-                    <img
-                        src={`https://image.tmdb.org/t/p/w342${movie.poster_path}`}
-                        alt={movie.title}
-                        className="w-48 shrink-0 self-start rounded-lg"
-                    />
+        <Card as="article">
+            <Stack gap={8}>
+                {movie.poster_path ? (
+                    <SidebarLayout
+                        sidebar={
+                            <img
+                                src={`https://image.tmdb.org/t/p/w342${movie.poster_path}`}
+                                alt={movie.title}
+                                className="w-full rounded-lg"
+                            />
+                        }
+                    >
+                        {info}
+                    </SidebarLayout>
+                ) : (
+                    info
                 )}
-                <div className="min-w-0">
-                    <div className="flex items-start justify-between gap-3">
-                        <h1 className="text-2xl font-extrabold">{movie.title}</h1>
-                        <FavoriteButton movieId={movie.id} />
-                    </div>
-                    {movie.tagline && <p className="mt-1 text-sm italic text-muted">{movie.tagline}</p>}
-
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                        {movie.genres.map((g) => (
-                            <span key={g.id} className="rounded-full border border-border px-2 py-0.5 text-xs text-muted">
-                                {g.name}
-                            </span>
-                        ))}
-                    </div>
-
-                    <p className="mt-4 text-sm leading-relaxed">{movie.overview || 'Опис відсутній.'}</p>
-
-                    <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
-                        <Fact label="Рейтинг" value={`★ ${movie.vote_average.toFixed(1)} (${movie.vote_count})`} />
-                        <Fact label="Дата виходу" value={movie.release_date || '—'} />
-                        <Fact label="Тривалість" value={formatRuntime(movie.runtime)} />
-                        <Fact label="Бюджет" value={formatMoney(movie.budget)} />
-                        <Fact label="Збори" value={formatMoney(movie.revenue)} />
-                        <Fact label="Статус" value={movie.status} />
-                    </dl>
-                </div>
-            </div>
-
-            <h2 className="mb-3 mt-8 text-lg font-bold">Акторський склад</h2>
-            <CastList cast={movie.credits.cast.slice(0, MAX_CAST)} />
-        </article>
+                <Stack gap={3}>
+                    <Text variant="heading">Акторський склад</Text>
+                    <CastList cast={movie.credits.cast.slice(0, MAX_CAST)} />
+                </Stack>
+            </Stack>
+        </Card>
     )
 }
